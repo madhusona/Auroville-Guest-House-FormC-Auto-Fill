@@ -31,6 +31,7 @@
             cursor: pointer;
         }
         #button_send_json { background-color: #006600; color: white; }
+        #button_last_photo { background: #e8f2e8; color: #006600; font-size: 0.85em; padding: 6px; margin-top: 4px; }
         #button_clear { background: none; color: #555; font-size: 0.85em; padding: 6px; }
         #status { white-space: pre-wrap; text-align: left; font-size: 0.85em; margin: 8px 0; }
         .help { font-size: 0.8em; color: #444; text-align: left; }
@@ -47,12 +48,13 @@
     <div class="photo-row">
         Guest photo (JPEG, optional):
         <input type="file" id="photo" accept=".jpg,.jpeg,.png">
+        <button id="button_last_photo" type="button">Use last downloaded photo</button>
         <span id="photo_name"></span>
     </div>
 
-    <button id="button_send_json">FILL THIS STEP</button>
+    <button id="button_send_json">FILL FORM</button>
     <div id="status"></div>
-    <p class="help">Click <b>FILL THIS STEP</b> on each step (1, 2 and 3), check the values, then press <b>Next</b> on the form.</p>
+    <p class="help">Click <b>FILL FORM</b> once on step 1. Check the values and press <b>Next</b> on the form - steps 2 and 3 fill by themselves. A green/red message on the page shows the result of each step.</p>
     <button id="button_clear">Clear guest data</button>
 
     <h4 style="color: #006600;">
