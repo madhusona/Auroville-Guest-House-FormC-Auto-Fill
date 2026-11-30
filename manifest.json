@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Auroville Guest House Form III Auto Fill",
   "short_name": "Auroville Form III",
-  "version": "2.9",
+  "version": "3.0",
   "description": "Tool for Auroville Guest Houses to fill the new online Form III (Indian FRRO) from JSON data for foreign guests.",
   "action": {
     "default_icon": "icons/icon32.png",

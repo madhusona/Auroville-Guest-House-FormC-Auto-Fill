@@ -389,10 +389,18 @@
         return m ? m[1].toUpperCase() : null;
     }
 
+    // Which Frappe record gets the Form III Id: a Guest Stay, or a People record.
+    function frappeTarget(raw) {
+        if (raw.frappe_stay) return { doctype: 'Guest Stay', name: raw.frappe_stay };
+        if (raw.frappe_doctype && raw.frappe_doc) return { doctype: raw.frappe_doctype, name: raw.frappe_doc };
+        return null;
+    }
+
     function sendIdToFrappe(raw, id) {
+        const t = frappeTarget(raw);
         return new Promise((resolve) => {
             chrome.runtime.sendMessage(
-                { type: 'form3-id', stay: raw.frappe_stay, site: raw.frappe_site, id },
+                { type: 'form3-id', doctype: t.doctype, name: t.name, site: raw.frappe_site, id },
                 (res) => resolve(res || { ok: false, msg: (chrome.runtime.lastError || {}).message || 'no reply' })
             );
         });
@@ -405,17 +413,21 @@
         let sentId = null, sending = false;
 
         async function trySendId() {
-            if (!raw.frappe_stay || sending) return;
+            const target = frappeTarget(raw);
+            if (!target || sending) return;
             const id = portalFormId();
             if (!id || id === sentId) return;
             sending = true;
             const r = await sendIdToFrappe(raw, id);
             sending = false;
             sentId = id;                             // one try per id - no repeated popups
-            if (r.ok) toast('Frappe', 'Form III Id ' + id + ' saved to ' + raw.frappe_stay +
-                ' (' + (r.status || 'Draft') + ').\nAfter the final submit, set it to Submitted in Frappe.', false, 'bottom');
-            else toast('Frappe', 'Could not save Form III Id ' + id + ' to ' + raw.frappe_stay + ':\n' + r.msg +
-                '\nEnter it in the stay by hand.', true, 'bottom');
+            const label = target.doctype + ' ' + target.name;
+            if (r.ok) toast('Frappe', 'Form III Id ' + id + ' saved to ' + label +
+                (target.doctype === 'Guest Stay'
+                    ? ' (' + (r.status || 'Draft') + ').\nAfter the final submit, set it to Submitted in Frappe.'
+                    : '.'), false, 'bottom');
+            else toast('Frappe', 'Could not save Form III Id ' + id + ' to ' + label + ':\n' + r.msg +
+                '\nEnter it in Frappe by hand.', true, 'bottom');
         }
 
         async function fillNow() {
@@ -450,7 +462,7 @@
                 if (step === 2 && !photo) done.add(step);   // nothing to do on step 3
                 else await fillNow();
             }
-            if (done.has(0) && done.has(1) && done.has(2) && (sentId || !raw.frappe_stay)) {
+            if (done.has(0) && done.has(1) && done.has(2) && (sentId || !frappeTarget(raw))) {
                 clearInterval(window.__formIIIWatch);
             }
         }, 800);
